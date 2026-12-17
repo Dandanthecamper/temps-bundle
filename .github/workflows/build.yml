@@ -1,0 +1,54 @@
+name: Build temps-bundle
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-18 lld-18 unzip
+
+      - name: Install latest PS5 Payload SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/ps5-payload-dev/sdk/releases/latest --jq '.assets[] | select(.name=="ps5-payload-sdk.zip") | .browser_download_url' > "$RUNNER_TEMP/url"
+          curl --fail --location --retry 3 "$(cat $RUNNER_TEMP/url)" -o "$RUNNER_TEMP/sdk.zip"
+          unzip -q "$RUNNER_TEMP/sdk.zip" -d "$RUNNER_TEMP"
+          test -f "$RUNNER_TEMP/ps5-payload-sdk/toolchain/prospero.mk"
+          echo "PS5_PAYLOAD_SDK=$RUNNER_TEMP/ps5-payload-sdk" >> "$GITHUB_ENV"
+
+      - name: Fetch embedded payloads
+        run: |
+          curl --fail --location --retry 3 -o kstuff-temps.elf https://github.com/Dandanthecamper/kstuff-ng-temps/releases/download/v1.05-temps.1/kstuff-temps.elf
+          curl --fail --location --retry 3 -o OnionHEN.elf https://github.com/aydencharles/onionHEN/releases/download/v1.0.0-beta9/OnionHEN.elf
+          ls -l *.elf
+          sha256sum *.elf
+
+      - name: Build
+        run: make
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -s temps-bundle.elf
+          readelf -h temps-bundle.elf | grep -q ELF64
+          sha=$(sha256sum temps-bundle.elf | cut -d' ' -f1)
+          size=$(stat -c %s temps-bundle.elf)
+          tag="v1.0.${{ github.run_number }}"
+          gh release create "$tag" temps-bundle.elf --title "$tag" --notes "temps-bundle: kstuff-ng v1.05+temps then OnionHEN v1.0.0-beta9 (CPU/GPU bar). GPL-3.0. sha256 $sha, $size bytes."
+          echo "RELEASE https://github.com/${{ github.repository }}/releases/download/$tag/temps-bundle.elf sha256=$sha size=$size"
