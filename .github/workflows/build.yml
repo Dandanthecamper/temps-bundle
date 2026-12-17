@@ -3,7 +3,7 @@ name: Build temps-bundle
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md']
+    paths-ignore: ['README.md', 'temps-bundle.json']
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,8 @@ jobs:
       - name: Fetch embedded payloads
         run: |
           curl --fail --location --retry 3 -o kstuff-temps.elf https://github.com/Dandanthecamper/kstuff-ng-temps/releases/download/v1.05-temps.1/kstuff-temps.elf
+          curl --fail --location --retry 3 -o ps5-backpork.elf https://github.com/BestPig/BackPork/releases/download/0.1/ps5-backpork.elf
+          echo 'd74e4cd119b2bb1fd423f2f5b1c9a7f096b3e588c753af1ab48b983d56216a52  ps5-backpork.elf' | sha256sum --check
           curl --fail --location --retry 3 -o OnionHEN.elf https://github.com/aydencharles/onionHEN/releases/download/v1.0.0-beta9/OnionHEN.elf
           ls -l *.elf
           sha256sum *.elf
@@ -50,5 +52,5 @@ jobs:
           sha=$(sha256sum temps-bundle.elf | cut -d' ' -f1)
           size=$(stat -c %s temps-bundle.elf)
           tag="v1.0.${{ github.run_number }}"
-          gh release create "$tag" temps-bundle.elf --title "$tag" --notes "temps-bundle: kstuff-ng v1.05+temps then OnionHEN v1.0.0-beta9 (CPU/GPU bar). GPL-3.0. sha256 $sha, $size bytes."
+          gh release create "$tag" temps-bundle.elf --title "$tag" --notes "temps-bundle: kstuff-ng v1.05+temps then BackPork 0.1, then OnionHEN v1.0.0-beta9 (CPU/GPU bar). GPL-3.0. sha256 $sha, $size bytes."
           echo "RELEASE https://github.com/${{ github.repository }}/releases/download/$tag/temps-bundle.elf sha256=$sha size=$size"
