@@ -1,0 +1,14 @@
+{
+  "name": "temps-bundle",
+  "payloads": [
+    {
+      "name": "Temps Bundle (kstuff-ng + OnionHEN bar)",
+      "filename": "temps-bundle.elf",
+      "url": "https://github.com/Dandanthecamper/temps-bundle/releases/download/v1.0.1/temps-bundle.elf",
+      "description": "One file: kstuff-ng v1.05 + temps, then OnionHEN with a CPU/GPU bar in games. Live page: http://PS5-IP:9123. Needs elfldr on 9021, no etaHEN.",
+      "version": "v1.0.1",
+      "category": "Monitoring",
+      "checksum": "fe9e5fb6a4f9c037564e9e5191b4b39a437f15748d70bc6f99d6d703c13a699d"
+    }
+  ]
+}
