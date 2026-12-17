@@ -72,7 +72,7 @@ static void write_config(const char* dir) {
 }
 
 int main(void) {
-  int delay = 5, v, rc;
+  int delay = 8, v, rc;
   char line[64];
   FILE* c = fopen("/data/temps-bundle.cfg", "r");
   if (c) {
