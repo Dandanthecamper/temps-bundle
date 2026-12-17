@@ -1,7 +1,7 @@
-/* temps-bundle: one ELF = kstuff-ng(+temps) then OnionHEN with a CPU/GPU-only overlay.
+/* temps-bundle: one ELF = kstuff-ng(+temps), BackPork, then OnionHEN with a CPU/GPU-only overlay.
  * Sends the embedded ELFs to the local elfldr (port 9021), in order, with a delay.
- * Sources of the embedded payloads: Dandanthecamper/kstuff-ng-temps (GPL-3.0) and
- * aydencharles/onionHEN (GPL-3.0). */
+ * Sources of the embedded payloads: Dandanthecamper/kstuff-ng-temps (GPL-3.0),
+ * BestPig/BackPork (GPL-3.0) and aydencharles/onionHEN (GPL-3.0). */
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <stdio.h>
@@ -23,6 +23,7 @@ int sceKernelSendNotificationRequest(int, notify_request_t*, size_t, int);
   extern const unsigned char sym##_end[];
 
 EMBED(kstuff, "kstuff-temps.elf")
+EMBED(backpork, "ps5-backpork.elf")
 EMBED(onion, "OnionHEN.elf")
 
 static const char CONFIG[] =
@@ -78,13 +79,17 @@ int main(void) {
     while (fgets(line, sizeof(line), c)) if (sscanf(line, "delay=%d", &v) == 1 && v >= 2 && v <= 60) delay = v;
     fclose(c);
   }
-  toast("Temps bundle: step 1/2 kstuff-ng + temps");
+  toast("Temps bundle: step 1/3 kstuff-ng + temps");
   rc = send_elf(kstuff_start, (size_t)(kstuff_end - kstuff_start), 9021);
   if (rc) { toast("Temps bundle: elfldr 9021 unreachable, stop"); return 1; }
   sleep((unsigned)delay);
+  toast("Temps bundle: step 2/3 BackPork");
+  rc = send_elf(backpork_start, (size_t)(backpork_end - backpork_start), 9021);
+  if (rc) toast("Temps bundle: BackPork send failed, continuing");
+  sleep(3);
   write_config("/data/OnionHEN");
   write_config("/user/data/OnionHEN");
-  toast("Temps bundle: step 2/2 OnionHEN (CPU/GPU bar)");
+  toast("Temps bundle: step 3/3 OnionHEN (CPU/GPU bar)");
   rc = send_elf(onion_start, (size_t)(onion_end - onion_start), 9021);
   if (rc) { toast("Temps bundle: OnionHEN send failed"); return 2; }
   return 0;
