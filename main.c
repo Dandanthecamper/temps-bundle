@@ -72,7 +72,7 @@ static void write_config(const char* dir) {
 }
 
 int main(void) {
-  int delay = 8, v, rc;
+  int delay = 5, v, rc;
   char line[64];
   FILE* c = fopen("/data/temps-bundle.cfg", "r");
   if (c) {
@@ -86,7 +86,7 @@ int main(void) {
   toast("Temps bundle: step 2/3 BackPork");
   rc = send_elf(backpork_start, (size_t)(backpork_end - backpork_start), 9021);
   if (rc) toast("Temps bundle: BackPork send failed, continuing");
-  sleep(3);
+  sleep((unsigned)delay);
   write_config("/data/OnionHEN");
   write_config("/user/data/OnionHEN");
   toast("Temps bundle: step 3/3 OnionHEN (CPU/GPU bar)");
